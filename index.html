@@ -1,593 +1,387 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TechNews365 (TN365) — Projets Open Source & Distributions Linux</title>
-    <style>
-        :root {
-            --bg-dark: #0b0f19;
-            --bg-card: #131b2e;
-            --bg-card-hover: #1a2540;
-            --primary: #3b82f6;
-            --primary-glow: rgba(59, 130, 246, 0.35);
-            --accent: #10b981;
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --border: #1e293b;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* Header / Hero */
-        header {
-            background: radial-gradient(circle at top center, #1e293b 0%, var(--bg-dark) 75%);
-            padding: 4rem 1.5rem 3rem;
-            text-align: center;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .badge-top {
-            display: inline-block;
-            background: rgba(59, 130, 246, 0.15);
-            color: var(--primary);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            padding: 0.35rem 1rem;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-            letter-spacing: 0.5px;
-        }
-
-        header h1 {
-            font-size: 2.5rem;
-            font-weight: 800;
-            margin-bottom: 0.75rem;
-            background: linear-gradient(90deg, #ffffff, #93c5fd);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        header p {
-            color: var(--text-muted);
-            max-width: 680px;
-            margin: 0 auto 2rem;
-            font-size: 1.05rem;
-        }
-
-        .header-links {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            font-size: 0.95rem;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-            box-shadow: 0 4px 15px var(--primary-glow);
-        }
-
-        .btn-primary:hover {
-            background: #2563eb;
-            transform: translateY(-2px);
-        }
-
-        .btn-outline {
-            background: var(--bg-card);
-            color: var(--text-main);
-            border: 1px solid var(--border);
-        }
-
-        .btn-outline:hover {
-            border-color: var(--primary);
-            background: var(--bg-card-hover);
-        }
-
-        /* Stats Bar */
-        .stats-bar {
-            display: flex;
-            justify-content: center;
-            gap: 3rem;
-            padding: 1.5rem;
-            background: rgba(19, 27, 46, 0.6);
-            border-bottom: 1px solid var(--border);
-            flex-wrap: wrap;
-        }
-
-        .stat-item {
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--accent);
-        }
-
-        .stat-label {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* Main Container */
-        main {
-            max-width: 1200px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 2.5rem 1.5rem;
-            flex: 1;
-        }
-
-        /* Controls (Search & Filters) */
-        .controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
-        }
-
-        .search-box {
-            flex: 1;
-            min-width: 260px;
-        }
-
-        .search-box input {
-            width: 100%;
-            padding: 0.75rem 1.1rem;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: var(--bg-card);
-            color: var(--text-main);
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .search-box input:focus {
-            border-color: var(--primary);
-        }
-
-        .filters {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .filter-btn {
-            background: var(--bg-card);
-            color: var(--text-muted);
-            border: 1px solid var(--border);
-            padding: 0.55rem 1rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.88rem;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-
-        .filter-btn:hover, .filter-btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        /* Projects Grid */
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-4px);
-            border-color: var(--primary);
-            background: var(--bg-card-hover);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 0.75rem;
-            margin-bottom: 0.85rem;
-        }
-
-        .card-title {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: #fff;
-        }
-
-        .tag {
-            font-size: 0.75rem;
-            padding: 0.25rem 0.65rem;
-            border-radius: 6px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .tag-ai { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-        .tag-os { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-        .tag-gaming { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
-        .tag-admin { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-
-        .card-desc {
-            color: var(--text-muted);
-            font-size: 0.92rem;
-            margin-bottom: 1.25rem;
-            flex: 1;
-        }
-
-        .card-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.45rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .tech-pill {
-            font-size: 0.75rem;
-            background: rgba(255, 255, 255, 0.05);
-            color: #cbd5e1;
-            padding: 0.2rem 0.55rem;
-            border-radius: 4px;
-        }
-
-        .card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border);
-        }
-
-        .base-info {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .card-link {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-
-        .card-link:hover {
-            text-decoration: underline;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-muted);
-            grid-column: 1 / -1;
-        }
-
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 2rem 1.5rem;
-            border-top: 1px solid var(--border);
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        footer a {
-            color: var(--primary);
-            text-decoration: none;
-        }
-
-        @media (max-width: 600px) {
-            header h1 { font-size: 1.9rem; }
-            .stats-bar { gap: 1.5rem; }
-        }
-    </style>
-</head>
-<body>
-
-    <header>
-        <div class="badge-top">Portfolio Open Source • webmaster365</div>
-        <h1>TechNews365 — Écosystème Linux & IA Locale</h1>
-        <p>
-            Découvrez mes distributions Linux personnalisées, éditions IA embarquées (local-first), 
-            environnements Gaming optimisés et utilitaires d'administration système disponibles sur SourceForge.
-        </p>
-        <div class="header-links">
-            <a href="https://sourceforge.net/u/webmaster365/profile" target="_blank" rel="noopener" class="btn btn-primary">
-                Voir mes +70 projets sur SourceForge ↗
-            </a>
-            <a href="https://github.com/webmasterdu63-creator" target="_blank" rel="noopener" class="btn btn-outline">
-                GitHub (Scripts & Outils) ↗
-            </a>
-            <a href="https://technews365.fr" target="_blank" rel="noopener" class="btn btn-outline">
-                Portail TechNews365.fr ↗
-            </a>
-        </div>
-    </header>
-
-    <div class="stats-bar">
-        <div class="stat-item">
-            <div class="stat-value">70+</div>
-            <div class="stat-label">Projets SourceForge</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-value">100%</div>
-            <div class="stat-label">Open Source & Gratuit</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-value">Local AI</div>
-            <div class="stat-label">Ollama • Qwen • Gemma • Whisper</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-value">Debian / Ubuntu</div>
-            <div class="stat-label">Bases Stables & Optimisées</div>
-        </div>
-    </div>
-
-    <main>
-        <div class="controls">
-            <div class="search-box">
-                <input type="text" id="searchInput" placeholder="Rechercher une distribution, un bureau (KDE, Budgie, Deepin...) ou un outil...">
-            </div>
-            <div class="filters">
-                <button class="filter-btn active" data-filter="all">Tous</button>
-                <button class="filter-btn" data-filter="ai">IA Locale</button>
-                <button class="filter-btn" data-filter="os">Distributions & Bureaux</button>
-                <button class="filter-btn" data-filter="gaming">Gaming</button>
-                <button class="filter-btn" data-filter="admin">Admin & Virtualisation</button>
-            </div>
-        </div>
-
-        <div class="grid" id="projectsGrid"></div>
-    </main>
-
-    <footer>
-        <p>
-            Développé et maintenu par <strong>Jean-Jacques Boucheret (webmaster365)</strong> • 
-            <a href="https://sourceforge.net/u/webmaster365/profile" target="_blank" rel="noopener">Profil SourceForge</a> • 
-            <a href="https://technews365.fr" target="_blank" rel="noopener">technews365.fr</a>
-        </p>
-    </footer>
-
-    <script>
-        // =========================================================================
-        // BASE DE DONNÉES DE TES PROJETS
-        // Pour ajouter un projet : copie un bloc { ... }, colle-le et modifie les infos !
-        // Catégories disponibles : 'ai', 'os', 'gaming', 'admin'
-        // =========================================================================
-        const projects = [
-            {
-                title: "LordOS AI Edition TN365",
-                category: "ai",
-                categoryLabel: "IA Locale",
-                base: "Base Debian / Ubuntu",
-                description: "Distribution complète axée sur l'IA locale et la confidentialité : intègre Ollama, Qwen3, Gemma 3, l'assistant vocal Murmure, ClippyAI Desktop, ComfyUI et OnlyOffice.",
-                tags: ["Ollama", "Qwen3 & Gemma 3", "Murmure", "OnlyOffice"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            },
-            {
-                title: "TN365 Virtualization Edition",
-                category: "admin",
-                categoryLabel: "Admin & Virt",
-                base: "Base Debian 13",
-                description: "Système dédié aux administrateurs systèmes et réseaux : intègre les outils de virtualisation, la supervision Zabbix 8.0 et une suite complète de diagnostic réseau.",
-                tags: ["Zabbix 8.0", "KVM / QEMU", "Réseau", "Dual-Boot Ready"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            },
-            {
-                title: "TechNews365 OS KDE Gaming Edition",
-                category: "gaming",
-                categoryLabel: "Gaming",
-                base: "KDE Plasma",
-                description: "Édition taillée pour le jeu sous Linux avec Steam, Proton-GE, Lutris, Heroic Games Launcher, GameMode, MangoHUD et une sélection de jeux open source préinstallés.",
-                tags: ["Steam & Proton-GE", "Lutris", "MangoHUD", "0 A.D. / Xonotic"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            },
-            {
-                title: "TechNews365 OS Admin Edition",
-                category: "admin",
-                categoryLabel: "Admin & Réseau",
-                base: "Base Debian",
-                description: "Boîte à outils complète pour techniciens et administrateurs systèmes : sauvegarde, clonage, diagnostic matériel, gestion de partitions et utilitaires réseau.",
-                tags: ["SysAdmin", "Secours & Diag", "Vérification SHA-256"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            },
-            {
-                title: "TN365 Budgie 26.10 & Budgie AI Pro",
-                category: "ai",
-                categoryLabel: "IA & Desktop",
-                base: "Ubuntu Budgie",
-                description: "Alliance de l'élégance du bureau Budgie et de la puissance de l'intelligence artificielle locale légère, optimisée pour rester fluide et réactive.",
-                tags: ["Budgie Desktop", "IA Locale", "Thème TN365"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            },
-            {
-                title: "TN365 KDE Pro 2026",
-                category: "os",
-                categoryLabel: "Desktop Pro",
-                base: "Debian 13 Trixie",
-                description: "Environnement KDE Plasma hautement personnalisé avec thèmes transparents, dock optimisé, boot Plymouth animé et suite bureautique OnlyOffice.",
-                tags: ["Debian 13", "KDE Plasma", "OnlyOffice", "Custom Plymouth"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            },
-            {
-                title: "MX Deepin & TN365 Deepin Kylin",
-                category: "os",
-                categoryLabel: "Desktop Design",
-                base: "MX Linux / Debian",
-                description: "La stabilité légendaire de MX Linux combinée à l'esthétique soignée des environnements Deepin et Kylin, avec installateur Calamares personnalisé.",
-                tags: ["Deepin DDE", "MX Linux", "Calamares"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            },
-            {
-                title: "TN365 Mac Edition 2026 & pearOS Remix",
-                category: "os",
-                categoryLabel: "Desktop Design",
-                base: "Base Ubuntu / Debian",
-                description: "Une expérience visuelle inspirée de macOS sous Linux, dotée d'un dock fluide, de raccourcis intuitifs et d'outils IA intégrés.",
-                tags: ["UI macOS-like", "Plank Dock", "Ergonomie"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            },
-            {
-                title: "TN365 HOME (GNOME Wayland)",
-                category: "os",
-                categoryLabel: "Grand Public",
-                base: "GNOME Wayland",
-                description: "Distribution prête à l'emploi pour un usage quotidien et familial, avec configuration Dconf optimisée, navigateur configuré et lecteurs multimédias.",
-                tags: ["GNOME Wayland", "Prêt à l'emploi", "Multimédia"],
-                url: "https://sourceforge.net/projects/tn365-home/"
-            },
-            {
-                title: "TN365 CuteFish & ZyphorOS Remix",
-                category: "os",
-                categoryLabel: "Desktop Moderne",
-                base: "Base Debian / Ubuntu",
-                description: "Remixes graphiques modernes mettant en avant des interfaces épurées, des animations de démarrage sur mesure et une sélection logicielle complète.",
-                tags: ["CuteFish", "ZyphorOS", "Personnalisation"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            },
-            {
-                title: "Windux365 Studio & Zorin OS TN365",
-                category: "os",
-                categoryLabel: "Transition Windows",
-                base: "Base Ubuntu / Zorin",
-                description: "Idéal pour les utilisateurs venant de Windows : ergonomie familière, prise en charge Wine/Windows facilitée et suite logicielle complète.",
-                tags: ["Ergonomie Windows", "Wine", "Bureautique"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            },
-            {
-                title: "TN365 French OpenKylin Edition",
-                category: "os",
-                categoryLabel: "Desktop",
-                base: "Base OpenKylin",
-                description: "Adaptation francisée et optimisée de l'environnement OpenKylin avec intégration des outils de productivité et de navigation européens.",
-                tags: ["OpenKylin", "Édition Française", "OnlyOffice"],
-                url: "https://sourceforge.net/u/webmaster365/profile"
-            }
-        ];
-
-        // =========================================================================
-        // MOTEUR D'AFFICHAGE ET DE FILTRAGE (NE PAS MODIFIER)
-        // =========================================================================
-        const grid = document.getElementById('projectsGrid');
-        const searchInput = document.getElementById('searchInput');
-        const filterBtns = document.querySelectorAll('.filter-btn');
-
-        let currentFilter = 'all';
-        let currentSearch = '';
-
-        function getTagClass(category) {
-            switch(category) {
-                case 'ai': return 'tag-ai';
-                case 'gaming': return 'tag-gaming';
-                case 'admin': return 'tag-admin';
-                default: return 'tag-os';
-            }
-        }
-
-        function renderProjects() {
-            const filtered = projects.filter(project => {
-                const matchesCategory = currentFilter === 'all' || project.category === currentFilter;
-                const searchLower = currentSearch.toLowerCase();
-                const matchesSearch = 
-                    project.title.toLowerCase().includes(searchLower) ||
-                    project.description.toLowerCase().includes(searchLower) ||
-                    project.base.toLowerCase().includes(searchLower) ||
-                    project.tags.some(tag => tag.toLowerCase().includes(searchLower));
-                
-                return matchesCategory && matchesSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="empty-state">Aucun projet ne correspond à votre recherche.</div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(p => `
-                <article class="card">
-                    <div>
-                        <div class="card-header">
-                            <h2 class="card-title">${p.title}</h2>
-                            <span class="tag ${getTagClass(p.category)}">${p.categoryLabel}</span>
-                        </div>
-                        <p class="card-desc">${p.description}</p>
-                        <div class="card-meta">
-                            ${p.tags.map(t => `<span class="tech-pill">${t}</span>`).join('')}
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="base-info">${p.base}</span>
-                        <a href="${p.url}" target="_blank" rel="noopener" class="card-link">
-                            Télécharger sur SourceForge →
-                        </a>
-                    </div>
-                </article>
-            `).join('');
-        }
-
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentFilter = btn.dataset.filter;
-                renderProjects();
-            });
-        });
-
-        searchInput.addEventListener('input', (e) => {
-            currentSearch = e.target.value;
-            renderProjects();
-        });
-
-        // Initialisation
-        renderProjects();
-    </script>
-</body>
-</html>
+<!DOCTYPE html><html lang="fr"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="TechNews365 : projets Linux, remixes, IA locale, gaming et virtualisation."><title>TechNews365 (TN365) — Projets Open Source & Distributions Linux</title><style>
+:root{--bg-dark:#0b0f19;--bg-card:#131b2e;--bg-card-hover:#1a2540;--primary:#3b82f6;--accent:#10b981;--text-main:#f1f5f9;--text-muted:#94a3b8;--border:#253248}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg-dark);color:var(--text-main);font:16px/1.6 'Segoe UI',system-ui,sans-serif;min-height:100vh}a{color:inherit}header{background:radial-gradient(circle at top center,#1e293b,var(--bg-dark) 75%);padding:4rem 1.5rem 3rem;text-align:center;border-bottom:1px solid var(--border)}.badge-top{display:inline-block;background:#3b82f622;color:#93c5fd;border:1px solid #3b82f655;padding:.35rem 1rem;border-radius:99px;font-size:.85rem;font-weight:600}h1{font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.2;background:linear-gradient(90deg,#fff,#93c5fd);background-clip:text;color:transparent;margin:1rem auto}header p{color:var(--text-muted);max-width:720px;margin:0 auto 2rem}.header-links{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}.btn{display:inline-flex;padding:.75rem 1.5rem;border-radius:8px;text-decoration:none;font-weight:700;transition:.2s}.btn-primary{background:var(--primary);color:white;box-shadow:0 4px 15px #3b82f655}.btn-outline{background:var(--bg-card);border:1px solid var(--border)}.btn:hover{transform:translateY(-2px)}.stats-bar{display:flex;justify-content:center;gap:3rem;padding:1.5rem;background:#131b2e99;border-bottom:1px solid var(--border);flex-wrap:wrap}.stat-item{text-align:center}.stat-value{font-size:1.5rem;font-weight:800;color:var(--accent)}.stat-label{font-size:.8rem;color:var(--text-muted);text-transform:uppercase}main{max-width:1200px;margin:auto;padding:2.5rem 1.5rem}.controls{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}.search-box{flex:1;min-width:min(100%,260px)}.search-box input{width:100%;padding:.8rem 1rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-main);font-size:1rem}.filters{display:flex;gap:.5rem;flex-wrap:wrap}.filter-btn{background:var(--bg-card);color:var(--text-muted);border:1px solid var(--border);padding:.6rem 1rem;border-radius:8px;cursor:pointer;font-weight:600}.filter-btn:hover,.filter-btn.active{background:var(--primary);color:white;border-color:var(--primary)}.result-count{color:var(--text-muted);font-size:.9rem;margin-bottom:1.5rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:1.5rem}.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;display:flex;flex-direction:column;transition:.2s}.card:hover{transform:translateY(-4px);border-color:var(--primary);background:var(--bg-card-hover)}.card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;margin-bottom:1rem}.card-title{font-size:1.2rem;line-height:1.35;margin:0}.tag{font-size:.7rem;padding:.25rem .5rem;border-radius:6px;white-space:nowrap;font-weight:700;background:#3b82f622;color:#93c5fd}.tag-ai{background:#10b98122;color:#34d399}.tag-gaming{background:#a855f722;color:#d8b4fe}.tag-admin{background:#f59e0b22;color:#fbbf24}.card-desc{color:var(--text-muted);font-size:.92rem;flex:1}.card-meta{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0}.tech-pill{font-size:.75rem;background:#ffffff0d;color:#cbd5e1;padding:.2rem .55rem;border-radius:4px}.card-footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-top:1px solid var(--border);padding-top:1rem}.base-info{font-size:.8rem;color:var(--text-muted)}.card-link{color:#93c5fd;font-size:.88rem;font-weight:700;text-decoration:none}.card-link:hover{text-decoration:underline}.empty-state{grid-column:1/-1;color:var(--text-muted);padding:3rem;text-align:center}footer{text-align:center;border-top:1px solid var(--border);padding:2rem;color:var(--text-muted);font-size:.9rem}footer a{color:#93c5fd}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}@media(max-width:600px){.stats-bar{gap:1.5rem}.card-header{flex-wrap:wrap}}
+</style></head><body><header><span class="badge-top">Portfolio Open Source • webmaster365</span><h1>TechNews365 — Écosystème Linux & IA Locale</h1><p>Découvrez mes distributions Linux personnalisées, éditions IA, projets Gaming et expérimentations d’administration système disponibles sur SourceForge.</p><div class="header-links"><a class="btn btn-primary" href="https://sourceforge.net/u/webmaster365/profile" target="_blank" rel="noopener noreferrer">Mon catalogue SourceForge ↗</a><a class="btn btn-outline" href="https://github.com/webmasterdu63-creator" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="btn btn-outline" href="https://technews365.fr" target="_blank" rel="noopener noreferrer">TechNews365.fr ↗</a></div></header><div class="stats-bar"><div class="stat-item"><div class="stat-value">30</div><div class="stat-label">Projets présentés</div></div><div class="stat-item"><div class="stat-value">4</div><div class="stat-label">Catégories</div></div><div class="stat-item"><div class="stat-value">SourceForge</div><div class="stat-label">Liens directs vers les projets</div></div></div><main><div class="controls"><div class="search-box"><input id="searchInput" type="search" aria-label="Rechercher un projet" placeholder="Rechercher : LordOS, KDE, Debian, IA…"></div><div class="filters" role="group" aria-label="Filtrer les projets"><button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">Tous</button><button type="button" class="filter-btn" data-filter="ai" aria-pressed="false">IA locale</button><button type="button" class="filter-btn" data-filter="os" aria-pressed="false">Distributions & bureaux</button><button type="button" class="filter-btn" data-filter="gaming" aria-pressed="false">Gaming</button><button type="button" class="filter-btn" data-filter="admin" aria-pressed="false">Admin & virtualisation</button></div></div><div class="result-count" id="resultCount" aria-live="polite"></div><div class="grid" id="projectsGrid"></div></main><footer>TechNews365 • Portfolio de projets open source • <a href="https://sourceforge.net/u/webmaster365/profile" target="_blank" rel="noopener noreferrer">SourceForge</a> • <a href="https://technews365.fr" target="_blank" rel="noopener noreferrer">Site officiel</a></footer><script>const projects = [
+  {
+    "title": "LordOS TN365 : Home, Gaming, Waydroid & AI",
+    "category": "ai",
+    "categoryLabel": "IA locale",
+    "base": "Debian 13",
+    "description": "Famille LordOS : éditions pour le quotidien, le jeu, Android avec Waydroid et IA locale avec ClippyAI, Newelle et Qwen3 4B.",
+    "tags": [
+      "LordOS",
+      "Waydroid",
+      "Qwen3",
+      "ClippyAI"
+    ],
+    "url": "https://sourceforge.net/projects/waydroid2-multios/"
+  },
+  {
+    "title": "KDE-PRO 2026",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Debian 13",
+    "description": "Bureau KDE Plasma professionnel, outils réseau, OnlyOffice et personnalisation TN365.",
+    "tags": [
+      "KDE",
+      "Plasma",
+      "OnlyOffice",
+      "Calamares"
+    ],
+    "url": "https://sourceforge.net/projects/kde-pro/"
+  },
+  {
+    "title": "TN365 Virtualization Edition",
+    "category": "admin",
+    "categoryLabel": "Admin & virtualisation",
+    "base": "Linux",
+    "description": "Éditions orientées virtualisation et environnements datacenter.",
+    "tags": [
+      "Virtualisation",
+      "Datacenter"
+    ],
+    "url": "https://sourceforge.net/projects/virtualization-nas-edition/"
+  },
+  {
+    "title": "TechNews365 KDE Gaming Edition",
+    "category": "gaming",
+    "categoryLabel": "Gaming",
+    "base": "Linux",
+    "description": "Projets Gaming TN365 et outils pour jouer sous Linux.",
+    "tags": [
+      "Steam",
+      "Gaming",
+      "Proton"
+    ],
+    "url": "https://sourceforge.net/projects/gaming365/"
+  },
+  {
+    "title": "TechNews365 OS Admin AI",
+    "category": "ai",
+    "categoryLabel": "IA locale",
+    "base": "Linux",
+    "description": "Projet d’administration avec assistant vocal IA local.",
+    "tags": [
+      "Admin",
+      "IA",
+      "Assistant vocal"
+    ],
+    "url": "https://sourceforge.net/projects/technews365-os-ai-edition/"
+  },
+  {
+    "title": "TN365 Budgie & Deepin Kylin",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux",
+    "description": "Explorations et remixes de bureaux Budgie, Deepin et Kylin.",
+    "tags": [
+      "Budgie",
+      "Deepin",
+      "Kylin"
+    ],
+    "url": "https://sourceforge.net/projects/deepin-kylin-reboot/"
+  },
+  {
+    "title": "MX Deepin & TN365 Deepin Kylin",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux",
+    "description": "Projets de bureaux Deepin, DDE et Kylin.",
+    "tags": [
+      "Deepin",
+      "DDE",
+      "Kylin"
+    ],
+    "url": "https://sourceforge.net/projects/deepin365/"
+  },
+  {
+    "title": "PearOS Linux Debian 13 KDE Remix",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux",
+    "description": "Remix PearOS sous Linux, avec une interface de bureau soignée.",
+    "tags": [
+      "PearOS",
+      "macOS",
+      "KDE"
+    ],
+    "url": "https://sourceforge.net/projects/pearos-linux/"
+  },
+  {
+    "title": "TN365 Mac Edition 2026 (Mac-OS-365)",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Debian 13 Trixie",
+    "description": "Édition Linux au style inspiré de macOS, avec bureaux KDE Plasma et Cinnamon, thèmes GRUB, Plymouth et SDDM personnalisés.",
+    "tags": ["Mac-OS-365", "macOS", "Cinnamon", "KDE Plasma"],
+    "url": "https://sourceforge.net/projects/macos-365/"
+  },
+  {
+    "title": "TN365 HOME GNOME",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "GNOME",
+    "description": "Éditions Linux orientées usage quotidien et environnement GNOME.",
+    "tags": [
+      "GNOME",
+      "Home",
+      "Bureau"
+    ],
+    "url": "https://sourceforge.net/projects/tn365-home/"
+  },
+  {
+    "title": "TN365 CuteFish & ZyphorOS",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux",
+    "description": "Deux remixes graphiques TN365 aux interfaces personnalisées.",
+    "tags": [
+      "Cutefish",
+      "ZyphorOS"
+    ],
+    "url": "https://sourceforge.net/projects/cutefish-os/"
+  },
+  {
+    "title": "Winux365 Remix",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux",
+    "description": "Remix Linux avec une expérience de bureau familière aux utilisateurs de Windows.",
+    "tags": [
+      "Winux",
+      "Windows",
+      "Bureau"
+    ],
+    "url": "https://sourceforge.net/projects/winux365-pro/"
+  },
+  {
+    "title": "Asia UbuntuDDE & Kylin",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux",
+    "description": "Projets de bureaux UbuntuDDE, Ubuntu Kylin et XFCE.",
+    "tags": [
+      "UbuntuDDE",
+      "Kylin",
+      "XFCE"
+    ],
+    "url": "https://sourceforge.net/projects/asia-dde-kylin-projects/"
+  },
+  {
+    "title": "AI MX Multi-OS KDE XFCE GNOME",
+    "category": "ai",
+    "categoryLabel": "IA locale",
+    "base": "Linux",
+    "description": "Projet multi-environnements KDE, XFCE et GNOME.",
+    "tags": [
+      "KDE",
+      "XFCE",
+      "GNOME"
+    ],
+    "url": "https://sourceforge.net/projects/mx-multi-os-kde-xfce-gnome/"
+  },
+  {
+    "title": "AI Ready TN365 & MakuluLinux-AI",
+    "category": "ai",
+    "categoryLabel": "IA locale",
+    "base": "Linux",
+    "description": "Station de travail Linux orientée intelligence artificielle.",
+    "tags": [
+      "MakuluLinux",
+      "IA"
+    ],
+    "url": "https://sourceforge.net/projects/tn365-home-ai/"
+  },
+  {
+    "title": "AI-OS French-English Remix",
+    "category": "ai",
+    "categoryLabel": "IA locale",
+    "base": "Debian 13 Cinnamon",
+    "description": "Remix bilingue avec fonctionnalités d’intelligence artificielle.",
+    "tags": [
+      "Cinnamon",
+      "Debian",
+      "IA"
+    ],
+    "url": "https://sourceforge.net/projects/ai-os/"
+  },
+  {
+    "title": "Droid 2026 Waydroid365",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux / Android",
+    "description": "Projet Linux autour de Waydroid et des applications Android.",
+    "tags": [
+      "Waydroid",
+      "Android"
+    ],
+    "url": "https://sourceforge.net/projects/waydroid365/"
+  },
+  {
+    "title": "DroidTV365",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux / Android",
+    "description": "Projet de systèmes hybrides et d’environnements multimédias.",
+    "tags": [
+      "Android",
+      "TV"
+    ],
+    "url": "https://sourceforge.net/projects/droidtv365/"
+  },
+  {
+    "title": "Fedora365 x86 & ARM64",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Fedora",
+    "description": "Projets Fedora pour architectures x86 et ARM64.",
+    "tags": [
+      "Fedora",
+      "ARM64"
+    ],
+    "url": "https://sourceforge.net/projects/fedora365/"
+  },
+  {
+    "title": "MiniOS365 Nomade",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux",
+    "description": "Projet Linux nomade et compact.",
+    "tags": [
+      "MiniOS",
+      "Nomade"
+    ],
+    "url": "https://sourceforge.net/projects/minios365/"
+  },
+  {
+    "title": "Mint Linux TN365 Remix",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux Mint",
+    "description": "Remixes et expérimentations autour de Linux Mint.",
+    "tags": [
+      "Mint",
+      "Remix"
+    ],
+    "url": "https://sourceforge.net/projects/mint-linux/"
+  },
+  {
+    "title": "RebornOS365",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux",
+    "description": "Remix et personnalisation autour de RebornOS.",
+    "tags": [
+      "RebornOS"
+    ],
+    "url": "https://sourceforge.net/projects/rebornos365/"
+  },
+  {
+    "title": "TN ARM64 XFCE OS",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux ARM64",
+    "description": "Projet Linux pour ARM64 avec bureau XFCE.",
+    "tags": [
+      "ARM64",
+      "XFCE"
+    ],
+    "url": "https://sourceforge.net/projects/arm64-xfce-os/"
+  },
+  {
+    "title": "Cyber-Academy v2",
+    "category": "admin",
+    "categoryLabel": "Admin & virtualisation",
+    "base": "Linux",
+    "description": "Projet consacré à la cybersécurité et à l’apprentissage technique.",
+    "tags": [
+      "Cybersécurité",
+      "Formation"
+    ],
+    "url": "https://sourceforge.net/projects/cyber-academy/"
+  },
+  {
+    "title": "ParrotOS Cyber-Sec",
+    "category": "admin",
+    "categoryLabel": "Admin & virtualisation",
+    "base": "Linux",
+    "description": "Projet de remix orienté cybersécurité.",
+    "tags": [
+      "ParrotOS",
+      "Sécurité"
+    ],
+    "url": "https://sourceforge.net/projects/proton-cyber-sec/"
+  },
+  {
+    "title": "ZS-Virtualization",
+    "category": "admin",
+    "categoryLabel": "Admin & virtualisation",
+    "base": "Linux",
+    "description": "Projet consacré à la virtualisation.",
+    "tags": [
+      "Virtualisation"
+    ],
+    "url": "https://sourceforge.net/projects/zs-virtualisation/"
+  },
+  {
+    "title": "MX-KDE-Linux365",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "MX Linux",
+    "description": "Projet Linux autour de MX et KDE.",
+    "tags": [
+      "MX Linux",
+      "KDE"
+    ],
+    "url": "https://sourceforge.net/projects/mx-linux365/"
+  },
+  {
+    "title": "GNOME Projects",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "GNOME",
+    "description": "Projets et personnalisations du bureau GNOME.",
+    "tags": [
+      "GNOME"
+    ],
+    "url": "https://sourceforge.net/projects/gnome-projects/"
+  },
+  {
+    "title": "TN365 KDE Essentials",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "KDE",
+    "description": "Projet de bureau KDE et d’outils essentiels.",
+    "tags": [
+      "KDE"
+    ],
+    "url": "https://sourceforge.net/projects/technews365-anduinos-gnome/"
+  },
+  {
+    "title": "MacOS365",
+    "category": "os",
+    "categoryLabel": "Distributions & bureaux",
+    "base": "Linux",
+    "description": "Autre projet de remix graphique inspiré de macOS.",
+    "tags": [
+      "MacOS",
+      "Design"
+    ],
+    "url": "https://sourceforge.net/projects/macos365/"
+  }
+];
+const grid=document.getElementById('projectsGrid');
+const searchInput=document.getElementById('searchInput');
+const filterBtns=document.querySelectorAll('.filter-btn');
+const resultCount=document.getElementById('resultCount');
+let currentFilter='all';
+const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function renderProjects(){
+ const q=normalize(searchInput.value.trim());
+ const filtered=projects.filter(p=>(currentFilter==='all'||p.category===currentFilter)&&normalize([p.title,p.description,p.base,...p.tags].join(' ')).includes(q));
+ grid.replaceChildren();
+ resultCount.textContent=`${filtered.length} projet${filtered.length>1?'s':''} affiché${filtered.length>1?'s':''} sur ${projects.length}`;
+ if(!filtered.length){const empty=document.createElement('p');empty.className='empty-state';empty.textContent='Aucun projet trouvé. Essayez une autre recherche.';grid.append(empty);return}
+ for(const p of filtered){const card=document.createElement('article');card.className='card';const top=document.createElement('div');top.className='card-header';const title=document.createElement('h2');title.className='card-title';title.textContent=p.title;const tag=document.createElement('span');tag.className='tag tag-'+p.category;tag.textContent=p.categoryLabel;top.append(title,tag);const desc=document.createElement('p');desc.className='card-desc';desc.textContent=p.description;const tags=document.createElement('div');tags.className='card-meta';for(const t of p.tags){const pill=document.createElement('span');pill.className='tech-pill';pill.textContent=t;tags.append(pill)}const foot=document.createElement('div');foot.className='card-footer';const base=document.createElement('span');base.className='base-info';base.textContent=p.base;const link=document.createElement('a');link.className='card-link';link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Voir le projet ↗';foot.append(base,link);card.append(top,desc,tags,foot);grid.append(card)}
+}
+for(const btn of filterBtns){btn.addEventListener('click',()=>{currentFilter=btn.dataset.filter;for(const b of filterBtns){b.classList.toggle('active',b===btn);b.setAttribute('aria-pressed',String(b===btn))}renderProjects()})}
+searchInput.addEventListener('input',renderProjects);renderProjects();</script></body></html>
